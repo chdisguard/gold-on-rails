@@ -1,0 +1,90 @@
+{
+  "sounds": {
+    "slide": {
+      "path": "audio/slide.ogg",
+      "mime": "audio/ogg"
+    },
+    "flip": {
+      "path": "audio/flip.wav",
+      "mime": "audio/wav"
+    },
+    "gold": {
+      "path": "audio/gold.ogg",
+      "mime": "audio/ogg"
+    },
+    "lever": {
+      "path": "audio/lever.wav",
+      "mime": "audio/wav"
+    },
+    "crush": {
+      "path": "audio/crush.wav",
+      "mime": "audio/wav"
+    }
+  },
+  "dealers": [
+    {
+      "name": "Хомяк",
+      "path": "dealers/level-1.png",
+      "mime": "image/png",
+      "width": 1.6424657534246578,
+      "height": 1.54,
+      "base": 0.99
+    },
+    {
+      "name": "Косой взгляд",
+      "path": "dealers/level-2.png",
+      "mime": "image/png",
+      "width": 1.4063270777479895,
+      "height": 1.58,
+      "base": 0.99
+    },
+    {
+      "name": "С сомнением",
+      "path": "dealers/level-3.png",
+      "mime": "image/png",
+      "width": 1.2431098696461824,
+      "height": 1.69,
+      "base": 0.99
+    },
+    {
+      "name": "Полуулыбка",
+      "path": "dealers/level-4.png",
+      "mime": "image/png",
+      "width": 1.15807476635514,
+      "height": 1.67,
+      "base": 0.99
+    },
+    {
+      "name": "Девушка",
+      "path": "dealers/level-5.png",
+      "mime": "image/png",
+      "width": 1.13864,
+      "height": 1.72,
+      "base": 0.99
+    },
+    {
+      "name": "Человечек",
+      "path": "dealers/level-6.png",
+      "mime": "image/png",
+      "width": 1.562303262955854,
+      "height": 2.38,
+      "base": 0.06
+    },
+    {
+      "name": "Шахтёр",
+      "path": "dealers/level-7.png",
+      "mime": "image/png",
+      "width": 1.945642458100559,
+      "height": 2.47,
+      "base": 0.06
+    },
+    {
+      "name": "Усатый дилер",
+      "path": "dealers/level-8.png",
+      "mime": "image/png",
+      "width": 2.230035587188612,
+      "height": 1.68,
+      "base": 0.99
+    }
+  ]
+}

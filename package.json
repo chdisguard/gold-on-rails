@@ -1,0 +1,13 @@
+{
+  "name": "gold-on-rails",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node --check src/model.js && node --check src/game.js && node --check scripts/build.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
