@@ -433,6 +433,7 @@ function setTableFocus(on,{restore=true}={}){
   gameRoot.classList.toggle('table-mode',on);
   $('aim').hidden=on;
   $('backArrow').hidden=!on;
+  $('touchTable').hidden=!on;
   if(on){
     releasePointer();
     held.clear();
@@ -455,10 +456,11 @@ function look(name){
 function resize(){
   if(!renderer)return;
   const w=host.clientWidth,h=host.clientHeight;
+  const narrow=w/h<1;
   camera.aspect=w/Math.max(1,h);
   // Preserve enough horizontal field of view to see the physical tabletop on a phone.
-  camera.fov=Math.max(54,2*Math.atan(Math.tan(.71)/camera.aspect)*180/Math.PI);
-  camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(1.7,devicePixelRatio));renderer.setSize(w,h,false);animate();
+  camera.fov=Math.max(54,2*Math.atan(Math.tan(narrow?.60:.71)/camera.aspect)*180/Math.PI);
+  camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(narrow?1.35:1.7,devicePixelRatio));renderer.setSize(w,h,false);animate();
 }
 function animate(){if(!raf&&renderer)raf=requestAnimationFrame(frame);}
 function frame(now){
@@ -556,15 +558,15 @@ function rotate(dx,dy,gain){
   targetYaw+=dx*gain;targetPitch=clamp(targetPitch+dy*gain,-1.47,1.30);animate();
 }
 host.addEventListener('pointerdown',event=>{
-  if(event.button!==0||!renderer||outcome||fate)return;
+  if(!event.isPrimary||event.button!==0||!renderer||outcome||fate)return;
   if(document.pointerLockElement===host)return;
-  drag={x:event.clientX,y:event.clientY,moved:false};host.setPointerCapture(event.pointerId);
+  drag={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};host.setPointerCapture(event.pointerId);
 });
 host.addEventListener('pointermove',event=>{
-  if(!renderer||!drag||outcome||fate||document.pointerLockElement===host)return;
+  if(!renderer||!drag||drag.id!==event.pointerId||outcome||fate||document.pointerLockElement===host)return;
   const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
-  if(!drag.moved&&Math.hypot(dx,dy)<4)return;
-  drag={x:event.clientX,y:event.clientY,moved:true};
+  if(!drag.moved&&Math.hypot(dx,dy)<(event.pointerType==='touch'?8:4))return;
+  drag={id:event.pointerId,x:event.clientX,y:event.clientY,moved:true};
   if(focusTable)return;
   host.classList.add('drag');
   rotate(dx,dy,event.pointerType==='touch'?.006:.0048);
@@ -577,10 +579,11 @@ document.addEventListener('mousemove',event=>{
   }
 });
 function endDrag(event,click){
-  if(!drag)return;
+  if(!drag||drag.id!==event.pointerId)return;
   const wasMoving=drag.moved;drag=null;host.classList.remove('drag');
   if(!click||wasMoving)return;
-  const target=targetAt(focusTable?event:null);
+  const directTouch=event.pointerType==='touch';
+  const target=targetAt(focusTable||directTouch?event:null)||(!focusTable&&directTouch?targetAt():null);
   if(target?.action&&can(target.action)){perform(target.action);return;}
   if(!focusTable&&event.pointerType==='mouse')requestLook();
 }
@@ -832,6 +835,7 @@ function renderControls(){
     surface.userData.paint(text,{disabled:!can(id)});
   }
   betLabel.userData.paint(s.bet);
+  updateTouchControls(labels,s);
 }
 function render(){
   const s=game.state;
@@ -910,6 +914,27 @@ function closeMenu({restore=true}={}){
 }
 $('restartRun').onclick=restart;
 $('menuOverlay').addEventListener('click',event=>{if(event.target===$('menuOverlay'))closeMenu();});
+
+const touchTable=$('touchTable');
+const touchActions={minus:'−',plus:'+',deal:'Раздать',hit:'Карту',stand:'Хватит',double:'Удвоить',split:'Сплит',shield:'Щит'};
+const touchBet=document.createElement('output');
+touchBet.setAttribute('aria-label','Ставка');
+touchTable.append(touchBet);
+const touchButtons=new Map();
+for(const [id,label] of Object.entries(touchActions)){
+  const button=document.createElement('button');button.type='button';button.textContent=label;
+  button.onclick=()=>perform(id);touchTable.append(button);touchButtons.set(id,button);
+}
+$('touchClose').onclick=()=>closeMenu();
+$('touchMenu').onclick=()=>{if(canOpenMenu())openMenu();};
+function updateTouchControls(labels,s){
+  touchBet.textContent='Ставка '+s.bet;
+  for(const [id,button] of touchButtons){
+    button.disabled=!can(id);
+    button.hidden=id==='shield'&&!game.has('shield');
+    button.textContent=id==='shield'&&s.shieldArmed?'Щит ✓':labels[id]??touchActions[id];
+  }
+}
 if(renderer){
   host.prepend(renderer.domElement);
   renderer.domElement.setAttribute('aria-hidden','true');
